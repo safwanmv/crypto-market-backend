@@ -81,3 +81,4 @@ gunicorn cryptoapi.wsgi -b 0.0.0.0:8000
    - `BINANCE_BASE=https://data-api.binance.vision`
 
 > **Free-tier note:** Render free-tier services spin down after inactivity and take ~50 seconds on cold start. The Flutter app uses a 15-second timeout and silently falls back to the direct Binance API if the backend is waking up.
+

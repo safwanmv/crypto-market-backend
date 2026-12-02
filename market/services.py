@@ -142,3 +142,4 @@ def get_chart(symbol: str, range_key: str) -> list[dict[str, Any]]:
         _chart_cache[cache_key] = (points, time.monotonic())
 
     return points
+
