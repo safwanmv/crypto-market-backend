@@ -41,3 +41,43 @@ def coin_chart(request: HttpRequest, symbol: str) -> JsonResponse:
         return JsonResponse({'error': str(exc)}, status=502)
 
     return JsonResponse(points, safe=False)
+
+
+@require_GET
+def stats(request: HttpRequest) -> JsonResponse:
+    try:
+        data = get_coins()
+    except BinanceUpstreamError as exc:
+        return JsonResponse({'error': str(exc)}, status=502)
+
+    total_market_cap = 0.0
+    total_volume = 0.0
+    btc_cap = 0.0
+    eth_cap = 0.0
+
+    for coin in data:
+        total_volume += coin['volume']
+        cap = coin.get('marketCap')
+        if cap is not None:
+            total_market_cap += cap
+            if coin['symbol'] == 'BTC':
+                btc_cap = cap
+            elif coin['symbol'] == 'ETH':
+                eth_cap = cap
+
+    btc_dominance = (
+        round((btc_cap / total_market_cap) * 100, 2) if total_market_cap > 0 else 0.0
+    )
+    eth_dominance = (
+        round((eth_cap / total_market_cap) * 100, 2) if total_market_cap > 0 else 0.0
+    )
+
+    by_change_desc = sorted(data, key=lambda c: c['changePercent'], reverse=True)
+    return JsonResponse({
+        'totalMarketCap': total_market_cap,
+        'totalVolume': total_volume,
+        'btcDominance': btc_dominance,
+        'ethDominance': eth_dominance,
+        'topGainers': by_change_desc[:3],
+        'topLosers': list(reversed(by_change_desc[-3:])),
+    })
